@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>圖片轉漢字與彩色點陣生成器</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #1e1e1e;
+            color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 15px; }
+        .controls {
+            background-color: #2d2d2d;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            max-width: 95vw;
+        }
+        .control-group { display: flex; align-items: center; gap: 8px; }
+        input[type="file"], select, input[type="number"] {
+            background: #3d3d3d;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        input[type="number"] { width: 65px; text-align: center; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        button:hover { background-color: #0056b3; }
+        .stats { color: #bbb; font-size: 0.85rem; margin-bottom: 12px; }
+        .output-container {
+            background-color: #ffffff;
+            color: #000000;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 95vw;
+            max-height: 75vh;
+            overflow: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        #ascii-output {
+            font-family: "Noto Sans Mono CJK TC", "MingLiU", "NSimSun", monospace;
+            font-size: 12px;
+            line-height: 12px;
+            letter-spacing: 0px;
+            margin: 0;
+            white-space: pre;
+        }
+        .emoji-mode {
+            font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
+            line-height: 1.15 !important;
+        }
+        .dark-mode-paper {
+            background-color: #111111 !important;
+            color: #ffffff !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>圖片轉漢字與彩色點陣生成器</h1>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="imageInput">選擇圖片：</label>
+            <input type="file" id="imageInput" accept="image/*">
+        </div>
+
+        <div class="control-group">
+            <label for="modeSelect">轉換模式：</label>
+            <select id="modeSelect">
+                <option value="bw32" selected>黑白 - 32色</option>
+                <option value="bw16">黑白 - 16色</option>
+                <option value="bw8">黑白 - 8色</option>
+                <option value="color">彩色 (⬜⬛🟥🟧🟨🟩🟦🟪🟫)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="widthSlider">每行字數 (最大1024)：</label>
+            <input type="range" id="widthSlider" min="10" max="1024" value="60">
+            <input type="number" id="widthNumber" min="10" max="1024" value="60">
+        </div>
+
+        <div class="control-group">
+            <label for="ratioSlider">高度比例微調：</label>
+            <input type="range" id="ratioSlider" min="0.50" max="1.50" step="0.02" value="0.88">
+            <span id="ratioValue">0.88</span>
+        </div>
+
+        <div class="control-group" id="invertGroup">
+            <input type="checkbox" id="invertCheck">
+            <label for="invertCheck">反轉黑白</label>
+        </div>
+
+        <button id="copyBtn">複製結果</button>
+    </div>
+
+    <div class="stats" id="statsInfo">總字數：0 字 | 尺寸：0 字 × 0 行</div>
+
+    <div class="output-container" id="paper">
+        <pre id="ascii-output">請先在上方選擇一張圖片...</pre>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        var HANZI_SETS = {
+            bw8: ['丶', '十', '王', '田', '目', '森', '國', '齉'],
+            bw16: ['丶', '一', '二', '十', '三', '王', '田', '目', '回', '品', '果', '森', '晶', '國', '疊', '齉'],
+            bw32: [
+                '丶', '一', '二', '十', '卜', '八', '三', '工', 
+                '土', '王', '干', '大', '口', '中', '日', '田', 
+                '目', '白', '回', '四', '品', '果', '重', '音', 
+                '森', '晶', '國', '圓', '疊', '囊', '鬱', '齉'
+            ]
+        };
+
+        var imageInput = document.getElementById('imageInput');
+        var modeSelect = document.getElementById('modeSelect');
+        var widthSlider = document.getElementById('widthSlider');
+        var widthNumber = document.getElementById('widthNumber');
+        var ratioSlider = document.getElementById('ratioSlider');
+        var ratioValue = document.getElementById('ratioValue');
+        var invertCheck = document.getElementById('invertCheck');
+        var invertGroup = document.getElementById('invertGroup');
+        var copyBtn = document.getElementById('copyBtn');
+        var asciiOutput = document.getElementById('ascii-output');
+        var statsInfo = document.getElementById('statsInfo');
+        var paper = document.getElementById('paper');
+        var canvas = document.getElementById('canvas');
+        var ctx = canvas.getContext('2d');
+        var currentImage = null;
+
+        imageInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(event) {
+                var img = new Image();
+                img.onload = function() {
+                    currentImage = img;
+                    renderOutput();
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        modeSelect.addEventListener('change', function() {
+            var isColor = this.value === 'color';
+            invertGroup.style.display = isColor ? 'none' : 'flex';
+            if (isColor) {
+                asciiOutput.classList.add('emoji-mode');
+                ratioSlider.value = "0.86";
+                ratioValue.textContent = "0.86";
+            } else {
+                asciiOutput.classList.remove('emoji-mode');
+                ratioSlider.value = "0.94";
+                ratioValue.textContent = "0.94";
+            }
+            if (currentImage) renderOutput();
+        });
+
+        widthSlider.addEventListener('input', function() {
+            widthNumber.value = this.value;
+            if (currentImage) renderOutput();
+        });
+
+        widthNumber.addEventListener('input', function() {
+            var val = parseInt(this.value, 10);
+            if (isNaN(val)) return;
+            if (val > 1024) {
+                val = 1024;
+                this.value = 1024;
+            }
+            if (val >= 10) {
+                widthSlider.value = val;
+                if (currentImage) renderOutput();
+            }
+        });
+
+        widthNumber.addEventListener('blur', function() {
+            var val = parseInt(this.value, 10);
+            if (isNaN(val) || val < 10) {
+                this.value = 10;
+                widthSlider.value = 10;
+                if (currentImage) renderOutput();
+            }
+        });
+
+        ratioSlider.addEventListener('input', function() {
+            ratioValue.textContent = parseFloat(this.value).toFixed(2);
+            if (currentImage) renderOutput();
+        });
+
+        invertCheck.addEventListener('change', function() {
+            if (this.checked) {
+                paper.classList.add('dark-mode-paper');
+            } else {
+                paper.classList.remove('dark-mode-paper');
+            }
+            if (currentImage) renderOutput();
+        });
+
+        copyBtn.addEventListener('click', function() {
+            var text = asciiOutput.textContent;
+            if (!text || text.indexOf('請先') === 0) return;
+            navigator.clipboard.writeText(text).then(function() {
+                var originalText = copyBtn.textContent;
+                copyBtn.textContent = '已複製！';
+                setTimeout(function() { copyBtn.textContent = originalText; }, 1500);
+            });
+        });
+
+        function findClosestColor(r, g, b) {
+            var max = Math.max(r, g, b);
+            var min = Math.min(r, g, b);
+            var d = max - min;
+            var v = max / 255;
+            var s = (max === 0) ? 0 : (d / max);
+            var h = 0;
+
+            if (d !== 0) {
+                if (max === r) {
+                    h = ((g - b) / d) + (g < b ? 6 : 0);
+                } else if (max === g) {
+                    h = ((b - r) / d) + 2;
+                } else {
+                    h = ((r - g) / d) + 4;
+                }
+                h *= 60;
+            }
+
+            if (v < 0.25) return '⬛';
+            if (s < 0.16) {
+                return (v > 0.62) ? '⬜' : '⬛';
+            }
+
+            if (h >= 12 && h <= 48 && s < 0.52) {
+                if (v > 0.86 && s < 0.26) return '⬜';
+                return (v > 0.68) ? '🟧' : '🟫';
+            }
+
+            if (h < 14 || h >= 335) return '🟥';
+            if (h < 38) return (v < 0.62) ? '🟫' : '🟧';
+            if (h < 68) return (v < 0.55) ? '🟫' : '🟨';
+            if (h < 165) return '🟩';
+            if (h < 258) return '🟦';
+            return '🟪';
+        }
+
+        function renderOutput() {
+            if (!currentImage) return;
+
+            var mode = modeSelect.value;
+            var targetWidth = Math.min(1024, Math.max(10, parseInt(widthNumber.value, 10) || 60));
+            var aspectRatio = currentImage.height / currentImage.width;
+            var ratioFactor = parseFloat(ratioSlider.value) || 0.88;
+            var targetHeight = Math.max(1, Math.round(targetWidth * aspectRatio * ratioFactor));
+
+            if (targetWidth > 400) {
+                asciiOutput.style.fontSize = '3px';
+                asciiOutput.style.lineHeight = '3px';
+            } else if (targetWidth > 200) {
+                asciiOutput.style.fontSize = '6px';
+                asciiOutput.style.lineHeight = '6px';
+            } else {
+                asciiOutput.style.fontSize = '12px';
+                asciiOutput.style.lineHeight = '12px';
+            }
+
+            canvas.width = targetWidth;
+            canvas.height = targetHeight;
+            ctx.drawImage(currentImage, 0, 0, targetWidth, targetHeight);
+
+            var imageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+            var data = imageData.data;
+            var isInverted = invertCheck.checked;
+            var resultStr = '';
+
+            if (mode === 'color') {
+                for (var y = 0; y < targetHeight; y++) {
+                    for (var x = 0; x < targetWidth; x++) {
+                        var offset = (y * targetWidth + x) * 4;
+                        var r = data[offset];
+                        var g = data[offset + 1];
+                        var b = data[offset + 2];
+                        var a = data[offset + 3];
+                        if (a < 128) {
+                            resultStr += '⬜';
+                        } else {
+                            resultStr += findClosestColor(r, g, b);
+                        }
+                    }
+                    resultStr += '\n';
+                }
+            } else {
+                var CHARS = HANZI_SETS[mode];
+                for (var y = 0; y < targetHeight; y++) {
+                    for (var x = 0; x < targetWidth; x++) {
+                        var offset = (y * targetWidth + x) * 4;
+                        var r = data[offset];
+                        var g = data[offset + 1];
+                        var b = data[offset + 2];
+                        var a = data[offset + 3];
+                        var gray = (a < 128) ? 255 : (0.299 * r + 0.587 * g + 0.114 * b);
+                        var normalized = isInverted ? (gray / 255) : (1 - gray / 255);
+                        var charIndex = Math.floor(normalized * CHARS.length);
+                        if (charIndex >= CHARS.length) charIndex = CHARS.length - 1;
+                        if (charIndex < 0) charIndex = 0;
+                        resultStr += CHARS[charIndex];
+                    }
+                    resultStr += '\n';
+                }
+            }
+
+            asciiOutput.textContent = resultStr;
+            var totalChars = targetWidth * targetHeight;
+            statsInfo.textContent = '總字數：' + totalChars.toLocaleString() + ' 字 | 尺寸：' + targetWidth + ' 字 × ' + targetHeight + ' 行';
+        }
+    </script>
+</body>
+</html>
+

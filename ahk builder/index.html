@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<title>AHK v2.0 進階循環腳本產生器</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:"Microsoft JhengHei",sans-serif;background:#18181c;color:#f0f0f5;margin:0;padding:16px}
+h1{font-size:19px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.layout{display:grid;grid-template-columns:1.15fr 0.85fr;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:#23232a;border:1px solid #383844;border-radius:8px;padding:14px}
+h2{font-size:15px;margin:0 0 10px;border-bottom:1px solid #383844;padding-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:9px}
+select,input[type="text"],button{background:#151519;color:#f0f0f5;border:1px solid #383844;border-radius:6px;padding:6px 9px;font-size:13px}
+button{cursor:pointer}
+button:hover:not(:disabled){border-color:#4f8ef7}
+button:disabled{opacity:.35;cursor:not-allowed}
+.primary{background:#4f8ef7;border-color:#4f8ef7;color:#fff;font-weight:bold}
+.danger{background:#e05252;border-color:#e05252;color:#fff}
+.success{background:#3fb97d;border-color:#3fb97d;color:#fff;font-weight:bold}
+.warn{background:#b8862d;border-color:#e5a93b;color:#fff;font-weight:bold}
+.rec{background:#372948;border-color:#9b6dff;color:#e2d1ff;font-weight:bold}
+.rec.on{background:#e05252;border-color:#ff8080;color:#fff}
+.sm{padding:3px 7px;font-size:12px}
+#slotBox{display:none;background:#191920;border:1px solid #4f8ef7;border-radius:6px;padding:10px;margin-bottom:9px}
+.slot-title{font-size:12px;color:#93c5fd;margin-bottom:7px;font-weight:bold}
+.slot-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slot-chip{display:inline-flex;align-items:center;gap:4px;background:#23232a;border:1px solid #454556;border-radius:999px;padding:3px 9px;font-size:12px}
+.slot-chip button{padding:0 4px;border:none;background:transparent;color:#fca5a5;font-size:12px;line-height:1}
+.slot-chip button:hover{color:#ff5555}
+#list{display:flex;flex-direction:column;gap:5px;max-height:430px;overflow-y:auto;padding-right:3px}
+.item{display:flex;justify-content:space-between;align-items:center;background:#191920;border:1px solid #383844;border-radius:6px;padding:6px 9px;font-size:13px}
+.item.sub{margin-left:22px;border-left:3px solid #4f8ef7}
+.item.loop{background:#1e2636;border-color:#4f8ef7}
+.item.err{background:#3a1c22;border-color:#ff5555}
+.err-tag{color:#ff6b6b;font-size:11px;font-weight:bold;margin-left:6px}
+#warnBox{display:none;background:#3a1c22;border:1px solid #ff5555;color:#ffb3b3;padding:8px 10px;border-radius:6px;font-size:12px;margin-bottom:8px}
+textarea{width:100%;height:540px;background:#121216;color:#a6e22e;border:1px solid #383844;border-radius:6px;padding:10px;font-family:Consolas,monospace;font-size:12px}
+</style>
+</head>
+<body>
+<h1>
+  <span>AHK v2.0 循環腳本產生器 (支援按鍵錄製 / 自訂欄位輪替 / 子循環 / 掃描碼)</span>
+  <span id="msg" style="font-size:12px;color:#9a9aa8">已載入設定</span>
+</h1>
+<div class="layout">
+  <div class="card">
+    <h2>
+      <span>1. 熱鍵與動作編排</span>
+      <button type="button" class="warn sm" id="tplBtn">🍌 一鍵載入 Bloxd.io 範本</button>
+    </h2>
+    <div class="row">
+      <label>開關熱鍵：</label>
+      <input type="text" id="hkStart" value="^+F2" style="width:75px" title="支援組合鍵如 ^+F2 (Ctrl+Shift+F2)" />
+      <label>強制停止：</label>
+      <input type="text" id="hkStop" value="F12" style="width:65px" />
+      <label style="font-size:12px;cursor:pointer"><input type="checkbox" id="useSc" checked /> 空白鍵轉 sc039</label>
+    </div>
+    <div class="row">
+      <label>動作：</label>
+      <select id="tp">
+        <option value="click">點擊按鍵 (按一下)</option>
+        <option value="holdDown">按住不放 (持續毫秒後放開)</option>
+        <option value="rapid">連點某鍵 (持續毫秒 / 間隔)</option>
+        <option value="slot">欄位輪替 (自訂逐一輸入)</option>
+        <option value="loopStart">🔁 開始計時子循環 (毫秒)</option>
+        <option value="loopEnd">🔚 結束計時子循環</option>
+        <option value="countLoopStart">🔢 開始計次子循環 (重複次數)</option>
+        <option value="countLoopEnd">🔚 結束計次子循環</option>
+        <option value="down">按住不放 (僅 Down)</option>
+        <option value="up">放開按鍵 (僅 Up)</option>
+        <option value="move">滑鼠相對移動 (X, Y)</option>
+        <option value="smoothMove">🖱️ 滑鼠分段移動 (X, Y / 秒數 / 每步&lt;30px)</option>
+        <option value="sleep">固定等待 (毫秒)</option>
+        <option value="rand">隨機等待 (毫秒)</option>
+      </select>
+    </div>
+
+    <div id="slotBox">
+      <div class="slot-title">自訂輪替欄位內容（一個一個輸入，按 Enter 或點「加入此項」）：</div>
+      <div class="row" style="margin-bottom:0">
+        <input type="text" id="slotInput" placeholder="輸入單一欄位，例如: 3、4、5、0" style="width:185px" />
+        <button type="button" class="sm primary" id="addSlotItemBtn">＋ 加入此項</button>
+        <button type="button" class="sm" id="clearSlotItemsBtn">清除輪替項</button>
+      </div>
+      <div id="slotTags" class="slot-tags"></div>
+    </div>
+
+    <div class="row">
+      <input type="text" id="p1" placeholder="按鍵 (例: a, RButton, sc039)" style="width:165px" />
+      <button type="button" id="recBtn" class="rec">🎙️ 錄製按鍵</button>
+      <input type="text" id="p2" placeholder="毫秒/數值" style="width:95px;display:none" />
+      <input type="text" id="p3" placeholder="間隔(ms)" style="width:95px;display:none" />
+    </div>
+    <div class="row">
+      <button type="button" class="primary" id="addBtn">＋ 加入動作</button>
+      <button type="button" class="danger" id="clrBtn">清空列表</button>
+      <span style="font-size:12px;color:#6ee7b7;margin-left:auto">✔ 一暫停即全部重置</span>
+    </div>
+    <div id="warnBox"></div>
+    <div id="list"></div>
+  </div>
+  <div class="card">
+    <h2>
+      <span>2. 產生的 AHK v2.0 程式碼</span>
+      <div>
+        <button type="button" class="success sm" id="cpyBtn">📋 複製</button>
+        <button type="button" class="sm" id="dlBtn">💾 下載 .ahk</button>
+      </div>
+    </h2>
+    <textarea id="out" readonly></textarea>
+  </div>
+</div>
+<script>
+const KEY='ahk_v2_bloxd_final_custom_slots';
+let rec=false,cfg={hkStart:'^+F2',hkStop:'F12',acts:[]};
+let draftSlotItems=['3','4','5','6','7','8','9','0'];
+
+const $=id=>document.getElementById(id);
+const hkStart=$('hkStart'),hkStop=$('hkStop'),useSc=$('useSc'),tp=$('tp'),p1=$('p1'),p2=$('p2'),p3=$('p3'),recBtn=$('recBtn'),list=$('list'),out=$('out'),msg=$('msg'),warnBox=$('warnBox');
+const slotBox=$('slotBox'),slotInput=$('slotInput'),slotTags=$('slotTags'),addSlotItemBtn=$('addSlotItemBtn'),clearSlotItemsBtn=$('clearSlotItemsBtn');
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function isValidAhkKey(k){
+  if(!k) return false;
+  if(/[{}":;\r\n\t\s]/.test(k)) return false;
+  return /^[a-zA-Z0-9_!@#$%^&*()+\-=\[\]\\;',./<>?|`~]+$/.test(k);
+}
+
+function isValidHotkey(hk){
+  if(!hk) return false;
+  if(/[\r\n\t\s":;]/.test(hk)) return false;
+  return /^[#!^+*~$<>a-zA-Z0-9_]+(\s*&\s*[a-zA-Z0-9_]+)?$/.test(hk);
+}
+
+function parseLegacyRange(str){
+  const m=String(str||'').match(/^(\d)\s*~\s*(\d)$/);
+  if(!m) return null;
+  const s=parseInt(m[1],10), e=parseInt(m[2],10);
+  const res=[];
+  if(s<=e){
+    for(let i=s;i<=e;i++) res.push(String(i));
+  }else{
+    const order=['3','4','5','6','7','8','9','0','1','2'];
+    const si=order.indexOf(String(s)), ei=order.indexOf(String(e));
+    if(si!==-1 && ei!==-1){
+      let cur=si;
+      while(true){
+        res.push(order[cur]);
+        if(cur===ei) break;
+        cur=(cur+1)%order.length;
+      }
+    }else{
+      for(let i=s;i>=e;i--) res.push(String(i));
+    }
+  }
+  return res;
+}
+
+function normalizeSlotItems(val){
+  if(Array.isArray(val)){
+    return val.map(v=>String(v).trim()).filter(v=>isValidAhkKey(v));
+  }
+  if(typeof val==='string'){
+    const parsed=parseLegacyRange(val);
+    if(parsed && parsed.length) return parsed;
+    return val.split(/[\s,、]+/).map(v=>v.trim()).filter(v=>isValidAhkKey(v));
+  }
+  return [];
+}
+
+function renderSlotDraft(){
+  slotTags.innerHTML='';
+  if(!draftSlotItems.length){
+    slotTags.innerHTML='<span style="font-size:12px;color:#9a9aa8">尚未加入任何欄位，請在上方逐一輸入</span>';
+    return;
+  }
+  draftSlotItems.forEach((item,idx)=>{
+    const chip=document.createElement('span');
+    chip.className='slot-chip';
+    chip.innerHTML='<span style="color:#93c5fd">'+(idx+1)+'.</span> <b>'+escapeHtml(item)+'</b>';
+    const delBtn=document.createElement('button');
+    delBtn.type='button';
+    delBtn.title='移除';
+    delBtn.textContent='✕';
+    delBtn.onclick=()=>{
+      draftSlotItems.splice(idx,1);
+      renderSlotDraft();
+    };
+    chip.appendChild(delBtn);
+    slotTags.appendChild(chip);
+  });
+}
+
+function addDraftSlotItem(){
+  const val=slotInput.value.trim();
+  if(!isValidAhkKey(val)){
+    return alert('欄位內容不合法！請輸入單一按鍵或欄位字元（不可含空白、{}、引號或換行）。');
+  }
+  draftSlotItems.push(val);
+  slotInput.value='';
+  slotInput.focus();
+  renderSlotDraft();
+}
+
+addSlotItemBtn.onclick=addDraftSlotItem;
+slotInput.onkeydown=e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    addDraftSlotItem();
+  }
+};
+clearSlotItemsBtn.onclick=()=>{
+  draftSlotItems=[];
+  renderSlotDraft();
+};
+
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY));
+    if(s&&Array.isArray(s.acts)){
+      cfg=s;
+      hkStart.value=isValidHotkey(cfg.hkStart)?cfg.hkStart:'^+F2';
+      hkStop.value=isValidHotkey(cfg.hkStop)?cfg.hkStop:'F12';
+      cfg.acts=cfg.acts.map(act=>{
+        if(act.t==='slot'){
+          const items=normalizeSlotItems(act.items || act.a);
+          return {...act, items: items.length ? items : ['3','4','5','6','7','8','9','0']};
+        }
+        return act;
+      });
+    }
+  }catch(e){}
+  renderSlotDraft();
+  render();
+}
+
+function save(){
+  const s1=hkStart.value.trim(), s2=hkStop.value.trim();
+  cfg.hkStart=isValidHotkey(s1)?s1:'^+F2';
+  cfg.hkStop=isValidHotkey(s2)?s2:'F12';
+  localStorage.setItem(KEY,JSON.stringify(cfg));
+  msg.textContent='已自動儲存 ('+new Date().toLocaleTimeString()+')';
+}
+hkStart.oninput=()=>{
+  if(!isValidHotkey(hkStart.value.trim()) && hkStart.value.trim()!=='') hkStart.style.borderColor='#ff5555';
+  else hkStart.style.borderColor='#383844';
+  save();gen();
+};
+hkStop.oninput=()=>{
+  if(!isValidHotkey(hkStop.value.trim()) && hkStop.value.trim()!=='') hkStop.style.borderColor='#ff5555';
+  else hkStop.style.borderColor='#383844';
+  save();gen();
+};
+
+function toAhkKey(e){
+  if(e.key===' ')return useSc.checked?'sc039':'Space';
+  const m={Enter:'Enter',Tab:'Tab',Escape:'Esc',Backspace:'Backspace',Delete:'Delete',Insert:'Insert',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDn',ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Shift:'LShift',Control:'LCtrl',Alt:'LAlt',CapsLock:'CapsLock'};
+  if(m[e.key])return m[e.key];
+  if(/^F\d{1,2}$/i.test(e.key))return e.key.toUpperCase();
+  if(e.key&&e.key.length===1)return e.key.toLowerCase();
+  return e.code||'a';
+}
+function setRec(on){
+  rec=on;
+  recBtn.textContent=on?'⏺ 請按鍵盤或滑鼠...':'🎙️ 錄製按鍵';
+  recBtn.className=on?'rec on':'rec';
+}
+recBtn.onclick=e=>{e.preventDefault();e.stopPropagation();setRec(!rec);};
+window.addEventListener('keydown',e=>{
+  if(!rec)return;
+  e.preventDefault();e.stopPropagation();
+  p1.value=toAhkKey(e);setRec(false);
+},true);
+window.addEventListener('mousedown',e=>{
+  if(!rec||e.target===recBtn)return;
+  e.preventDefault();e.stopPropagation();
+  const mb={0:'LButton',1:'MButton',2:'RButton',3:'XButton1',4:'XButton2'};
+  p1.value=mb[e.button]||'LButton';setRec(false);
+},true);
+
+tp.onchange=()=>{
+  const t=tp.value;
+  p1.value='';p2.value='';p3.value='';
+  p1.style.display='inline-block';p2.style.display='none';p3.style.display='none';
+  p1.style.width='165px';
+  slotBox.style.display='none';
+  const hasKey=(t==='click'||t==='holdDown'||t==='rapid'||t==='down'||t==='up');
+  recBtn.style.display=hasKey?'inline-block':'none';
+  if(t==='holdDown'){p1.placeholder='按鍵 (例: RButton)';p2.placeholder='按住(ms)';p2.style.display='inline-block';}
+  else if(t==='rapid'){p1.placeholder='按鍵 (例: RButton)';p2.placeholder='持續(ms)';p3.placeholder='間隔(ms)';p2.style.display='inline-block';p3.style.display='inline-block';}
+  else if(t==='slot'){
+    p1.style.display='none';
+    slotBox.style.display='block';
+    renderSlotDraft();
+    slotInput.focus();
+  }
+  else if(t==='loopStart'){p1.placeholder='循環持續毫秒 (例: 11000)';p1.style.width='185px';}
+  else if(t==='loopEnd'||t==='countLoopEnd'){p1.style.display='none';}
+  else if(t==='countLoopStart'){p1.placeholder='重複次數 (例: 5)';p1.style.width='165px';}
+  else if(t==='move'){p1.placeholder='X 移動';p2.placeholder='Y 移動';p1.style.width='100px';p2.style.display='inline-block';}
+  else if(t==='smoothMove'){p1.placeholder='總 X 像素';p2.placeholder='總 Y 像素';p3.placeholder='花費秒數';p1.style.width='100px';p2.style.display='inline-block';p3.style.display='inline-block';}
+  else if(t==='sleep'){p1.placeholder='等待毫秒 (例: 50)';}
+  else if(t==='rand'){p1.placeholder='最小(ms)';p2.placeholder='最大(ms)';p1.style.width='100px';p2.style.display='inline-block';}
+  else{p1.placeholder='按鍵 (例: 1, RButton, sc039)';}
+};
+
+$('addBtn').onclick=()=>{
+  const t=tp.value;
+  let a=p1.value.trim(), b=p2.value.trim(), c=p3.value.trim(), items=[];
+
+  if(['click','holdDown','rapid','down','up'].includes(t)){
+    if(!isValidAhkKey(a)) return alert('按鍵名稱不合法！請勿包含空白、大括號 {}、引號或換行符號。');
+  }
+  if(t==='holdDown'){
+    const dur=parseInt(b,10);
+    if(isNaN(dur)||dur<1) return alert('按住時間必須為大於 0 的整數毫秒！');
+    b=String(dur);
+  }else if(t==='rapid'){
+    const dur=parseInt(b,10), iv=parseInt(c,10);
+    if(isNaN(dur)||dur<1) return alert('連點持續時間必須大於 0 ms！');
+    if(isNaN(iv)||iv<1) return alert('連點間隔必須大於 0 ms！');
+    b=String(dur); c=String(iv);
+  }else if(t==='slot'){
+    const typedNow=slotInput.value.trim();
+    if(typedNow){
+      if(!isValidAhkKey(typedNow)) return alert('輸入框中的欄位內容不合法！');
+      draftSlotItems.push(typedNow);
+      slotInput.value='';
+      renderSlotDraft();
+    }
+    if(!draftSlotItems.length) return alert('請至少輸入並加入一個輪替欄位！');
+    items=[...draftSlotItems];
+    a=items.join(' → ');
+  }else if(t==='loopStart'){
+    const dur=parseInt(a,10);
+    if(isNaN(dur)||dur<1) return alert('計時子循環毫秒數必須大於 0！');
+    a=String(dur);
+  }else if(t==='countLoopStart'){
+    const cnt=parseInt(a,10);
+    if(isNaN(cnt)||cnt<1) return alert('計次子循環次數必須為大於 0 的整數！');
+    a=String(cnt);
+  }else if(t==='move'){
+    const mx=parseInt(a,10), my=parseInt(b,10);
+    if(isNaN(mx)||isNaN(my)) return alert('滑鼠 X 與 Y 移動必須為有效整數！');
+    a=String(mx); b=String(my);
+  }else if(t==='smoothMove'){
+    const mx=parseInt(a,10), my=parseInt(b,10), sec=parseFloat(c);
+    if(isNaN(mx)||isNaN(my)) return alert('總 X 與 Y 像素必須為有效整數！');
+    if(isNaN(sec)||sec<=0) return alert('花費秒數必須大於 0！');
+    a=String(mx); b=String(my); c=String(sec);
+  }else if(t==='sleep'){
+    const ms=parseInt(a,10);
+    if(isNaN(ms)||ms<0) return alert('等待毫秒必須為大於或等於 0 的整數！');
+    a=String(ms);
+  }else if(t==='rand'){
+    let minV=parseInt(a,10), maxV=parseInt(b,10);
+    if(isNaN(minV)||isNaN(maxV)||minV<0||maxV<0) return alert('隨機等待的最小與最大毫秒必須為非負整數！');
+    if(minV>maxV){
+      [minV,maxV]=[maxV,minV];
+    }
+    a=String(minV); b=String(maxV);
+  }
+
+  cfg.acts.push(t==='slot'?{t,a,b,c,items}:{t,a,b,c});
+  save();render();
+};
+
+$('clrBtn').onclick=()=>{if(confirm('確定清空？')){cfg.acts=[];save();render();}};
+window.del=i=>{cfg.acts.splice(i,1);save();render();};
+window.mv=(i,d)=>{const j=i+d;if(j<0||j>=cfg.acts.length)return;[cfg.acts[i],cfg.acts[j]]=[cfg.acts[j],cfg.acts[i]];save();render();};
+
+$('tplBtn').onclick=()=>{
+  if(cfg.acts.length&&!confirm('這會覆蓋目前列表並載入 Bloxd.io 範本，確定嗎？'))return;
+  hkStart.value='^+F2';hkStop.value='F12';
+  const bloxdSlots=['3','4','5','6','7','8','9','0'];
+  cfg.acts=[
+    {t:'click',a:'1'},{t:'sleep',a:'50'},{t:'holdDown',a:'RButton',b:'1000'},
+    {t:'click',a:'2'},{t:'sleep',a:'50'},{t:'holdDown',a:'RButton',b:'1000'},
+    {t:'slot',a:bloxdSlots.join(' → '),items:bloxdSlots},
+    {t:'sleep',a:'50'},
+    {t:'loopStart',a:'11000'},
+    {t:'holdDown',a:'sc039',b:'10'},{t:'sleep',a:'10'},{t:'click',a:'RButton'},
+    {t:'holdDown',a:'sc039',b:'10'},{t:'sleep',a:'10'},{t:'click',a:'RButton'},
+    {t:'holdDown',a:'sc039',b:'30'},{t:'sleep',a:'10'},
+    {t:'rapid',a:'RButton',b:'1200',c:'23'},
+    {t:'loopEnd'},{t:'sleep',a:'50'}
+  ];
+  save();render();
+};
+
+function calcSmoothSteps(xStr, yStr, secStr){
+  const tx = parseInt(xStr,10) || 0;
+  const ty = parseInt(yStr,10) || 0;
+  const sec = Math.max(0.01, parseFloat(secStr) || 1);
+  const dist = Math.hypot(tx, ty);
+  const steps = Math.max(1, Math.ceil(dist / 29));
+  const totalMs = Math.round(sec * 1000);
+  return { tx, ty, sec, steps, totalMs };
+}
+
+function validateLoops(acts){
+  const stack=[];
+  const errors=new Map();
+  acts.forEach((x,i)=>{
+    if(x.t==='loopStart'||x.t==='countLoopStart'){
+      stack.push({type:x.t,idx:i});
+    }else if(x.t==='loopEnd'){
+      if(!stack.length){
+        errors.set(i,'多餘的結束計時子循環');
+      }else if(stack[stack.length-1].type!=='loopStart'){
+        errors.set(i,'配對錯誤：應使用「結束計次子循環」');
+        stack.pop();
+      }else{
+        stack.pop();
+      }
+    }else if(x.t==='countLoopEnd'){
+      if(!stack.length){
+        errors.set(i,'多餘的結束計次子循環');
+      }else if(stack[stack.length-1].type!=='countLoopStart'){
+        errors.set(i,'配對錯誤：應使用「結束計時子循環」');
+        stack.pop();
+      }else{
+        stack.pop();
+      }
+    }
+  });
+  while(stack.length){
+    const unclosed=stack.pop();
+    errors.set(unclosed.idx, unclosed.type==='loopStart'?'缺少「結束計時子循環」':'缺少「結束計次子循環」');
+  }
+  return errors;
+}
+
+function label(x){
+  if(x.t==='click')return '點擊按鍵 ['+escapeHtml(x.a)+']';
+  if(x.t==='holdDown')return '按住 ['+escapeHtml(x.a)+'] 持續 '+(parseInt(x.b,10)||100)+' ms 後放開';
+  if(x.t==='rapid')return '連點 ['+escapeHtml(x.a)+'] 持續 '+(parseInt(x.b,10)||1000)+' ms (間隔 '+(parseInt(x.c,10)||25)+' ms)';
+  if(x.t==='slot'){
+    const items=normalizeSlotItems(x.items || x.a);
+    return '自訂欄位輪替 ['+escapeHtml(items.join(' → '))+' ] ('+items.length+' 項自動循環)';
+  }
+  if(x.t==='loopStart')return '🔁 開始計時子循環 (持續 '+(parseInt(x.a,10)||1000)+' ms)';
+  if(x.t==='loopEnd')return '🔚 結束計時子循環';
+  if(x.t==='countLoopStart')return '🔢 開始計次子循環 (重複 '+(parseInt(x.a,10)||1)+' 次)';
+  if(x.t==='countLoopEnd')return '🔚 結束計次子循環';
+  if(x.t==='down')return '按住 ['+escapeHtml(x.a)+'] (Down)';
+  if(x.t==='up')return '放開 ['+escapeHtml(x.a)+'] (Up)';
+  if(x.t==='move')return '滑鼠移動 (X:'+(parseInt(x.a,10)||0)+', Y:'+(parseInt(x.b,10)||0)+')';
+  if(x.t==='smoothMove'){
+    const s = calcSmoothSteps(x.a, x.b, x.c);
+    return '🖱️ 滑鼠分段移動 (X:'+s.tx+', Y:'+s.ty+'，耗時 '+s.sec+' 秒 → 拆為 '+s.steps+' 步，每步<30px)';
+  }
+  if(x.t==='sleep')return '固定等待 '+(parseInt(x.a,10)||0)+' ms';
+  const minV=parseInt(x.a,10)||0, maxV=parseInt(x.b,10)||minV;
+  return '隨機等待 '+Math.min(minV,maxV)+' ~ '+Math.max(minV,maxV)+' ms';
+}
+
+function render(){
+  list.innerHTML='';
+  const loopErrors=validateLoops(cfg.acts);
+  if(loopErrors.size>0){
+    warnBox.style.display='block';
+    warnBox.textContent='⚠️ 偵測到 '+loopErrors.size+' 處子循環配對異常（已用紅框標示），請調整順序或補齊開始/結束標記。';
+  }else{
+    warnBox.style.display='none';
+  }
+
+  if(!cfg.acts.length)list.innerHTML='<div style="color:#9a9aa8">尚無動作，可點右上角載入 Bloxd.io 範本</div>';
+  let loopDepth=0;
+  cfg.acts.forEach((x,i)=>{
+    if(x.t==='loopEnd'||x.t==='countLoopEnd')loopDepth=Math.max(0,loopDepth-1);
+    const isLoopEdge=(x.t==='loopStart'||x.t==='loopEnd'||x.t==='countLoopStart'||x.t==='countLoopEnd');
+    const errText=loopErrors.get(i);
+    const d=document.createElement('div');
+    d.className='item'+(errText?' err':(isLoopEdge?' loop':(loopDepth>0?' sub':'')));
+    if(loopDepth>0)d.style.marginLeft=(loopDepth*22)+'px';
+    const span=document.createElement('span');
+    span.innerHTML='<b style="color:#4f8ef7">'+(i+1)+'.</b> '+label(x)+(errText?'<span class="err-tag">['+escapeHtml(errText)+']</span>':'');
+    const ctrl=document.createElement('div');
+    ctrl.style.flexShrink='0';
+    ctrl.innerHTML='<button class="sm" onclick="mv('+i+',-1)"'+(i===0?' disabled':'')+'>▲</button> '+
+      '<button class="sm" onclick="mv('+i+',1)"'+(i===cfg.acts.length-1?' disabled':'')+'>▼</button> '+
+      '<button class="sm danger" onclick="del('+i+')">刪除</button>';
+    d.appendChild(span);d.appendChild(ctrl);
+    list.appendChild(d);
+    if(x.t==='loopStart'||x.t==='countLoopStart')loopDepth++;
+  });
+  gen();
+}
+
+function gen(){
+  const k1=cfg.hkStart,k2=cfg.hkStop,L=[];
+  const hkTrigger=k1.startsWith('$')?k1:'$'+k1;
+  let ind='        ',lv=0,uid=0;
+  const heldKeys = new Set();
+  const slotDefs = [];
+
+  cfg.acts.forEach(x=>{
+    const p=ind.repeat(1+lv);
+    if(x.t==='click'){
+      const k=isValidAhkKey(x.a)?x.a:'a';
+      L.push(p+'if (!isRunning || runId != myRunId)',p+'    return');
+      L.push(p+'Send("{'+k+'}")');
+    }else if(x.t==='holdDown'){
+      const k=isValidAhkKey(x.a)?x.a:'a';
+      heldKeys.add(k);
+      L.push(p+'if (!isRunning || runId != myRunId)',p+'    return');
+      L.push(p+'Send("{'+k+' down}")');
+      L.push(p+'if (!SmartSleep('+(parseInt(x.b,10)||100)+', myRunId))',p+'    return');
+      L.push(p+'Send("{'+k+' up}")');
+    }else if(x.t==='rapid'){
+      const k=isValidAhkKey(x.a)?x.a:'a';
+      uid++;lv++;const id='c'+uid,p2=ind.repeat(1+lv);
+      L.push(
+        p+id+' := A_TickCount + '+(parseInt(x.b,10)||1000),
+        p+'while (A_TickCount < '+id+') {',
+        p2+'if (!isRunning || runId != myRunId)',
+        p2+'    return',
+        p2+'Send("{'+k+'}")',
+        p2+'if (!SmartSleep('+(parseInt(x.c,10)||25)+', myRunId))',
+        p2+'    return',
+        p+'}'
+      );
+      lv--;
+    }else if(x.t==='slot'){
+      const items=normalizeSlotItems(x.items || x.a);
+      const safeItems=items.length ? items : ['3','4','5','6','7','8','9','0'];
+      uid++;
+      const arrName='slotArr'+uid;
+      const idxName='slotIdx'+uid;
+      slotDefs.push({arrName, idxName, items: safeItems});
+      L.push(
+        p+'if (!isRunning || runId != myRunId)',
+        p+'    return',
+        p+'Send("{" ' + arrName + '[' + idxName + '] "}")',
+        p+idxName+' := (' + idxName + ' < ' + arrName + '.Length) ? (' + idxName + ' + 1) : 1'
+      );
+    }else if(x.t==='loopStart'){
+      uid++;lv++;const id='sub'+uid,p2=ind.repeat(1+lv);
+      L.push(
+        p+id+' := A_TickCount + '+(parseInt(x.a,10)||1000),
+        p+'while (A_TickCount < '+id+') {',
+        p2+'if (!isRunning || runId != myRunId)',
+        p2+'    return'
+      );
+    }else if(x.t==='loopEnd'){
+      if(lv>0)lv--;
+      L.push(ind.repeat(1+lv)+'}');
+    }else if(x.t==='countLoopStart'){
+      lv++;const p2=ind.repeat(1+lv);
+      L.push(p+'Loop '+(parseInt(x.a,10)||1)+' {',p2+'if (!isRunning || runId != myRunId)',p2+'    return');
+    }else if(x.t==='countLoopEnd'){
+      if(lv>0)lv--;
+      L.push(ind.repeat(1+lv)+'}');
+    }else if(x.t==='down'){
+      const k=isValidAhkKey(x.a)?x.a:'a';
+      heldKeys.add(k);
+      L.push(p+'if (!isRunning || runId != myRunId)',p+'    return');
+      L.push(p+'Send("{'+k+' down}")');
+    }else if(x.t==='up'){
+      const k=isValidAhkKey(x.a)?x.a:'a';
+      heldKeys.add(k);
+      L.push(p+'if (!isRunning || runId != myRunId)',p+'    return');
+      L.push(p+'Send("{'+k+' up}")');
+    }else if(x.t==='move'){
+      L.push(p+'if (!isRunning || runId != myRunId)',p+'    return');
+      L.push(p+'MouseMove('+(parseInt(x.a,10)||0)+', '+(parseInt(x.b,10)||0)+', 0, "R")');
+    }else if(x.t==='smoothMove'){
+      const s = calcSmoothSteps(x.a, x.b, x.c);
+      uid++;
+      const tVar = 'smStart' + uid;
+      const p2 = ind.repeat(2+lv);
+      L.push(
+        p+'; 分段移動: 總計 ('+s.tx+', '+s.ty+') px, 耗時 '+s.sec+'s, 拆分為 '+s.steps+' 步 (每步<30px)',
+        p+'mx := 0, my := 0, '+tVar+' := A_TickCount',
+        p+'Loop '+s.steps+' {',
+        p2+'if (!isRunning || runId != myRunId)',
+        p2+'    return',
+        p2+'nx := Round('+s.tx+' * A_Index / '+s.steps+')',
+        p2+'ny := Round('+s.ty+' * A_Index / '+s.steps+')',
+        p2+'MouseMove(nx - mx, ny - my, 0, "R")',
+        p2+'mx := nx, my := ny',
+        p2+'targetTick := '+tVar+' + Round('+s.totalMs+' * A_Index / '+s.steps+')',
+        p2+'waitMs := targetTick - A_TickCount',
+        p2+'if (waitMs > 0 && !SmartSleep(waitMs, myRunId))',
+        p2+'    return',
+        p+'}'
+      );
+    }else if(x.t==='sleep'){
+      L.push(p+'if (!SmartSleep('+(parseInt(x.a,10)||50)+', myRunId))',p+'    return');
+    }else{
+      const minV=parseInt(x.a,10)||100, maxV=parseInt(x.b,10)||500;
+      L.push(p+'if (!SmartSleep(Random('+Math.min(minV,maxV)+', '+Math.max(minV,maxV)+'), myRunId))',p+'    return');
+    }
+  });
+  while(lv>0){lv--;L.push(ind.repeat(1+lv)+'}');}
+  if(!L.length)L.push('        if (!SmartSleep(100, myRunId))\n            return');
+
+  const releaseLines = Array.from(heldKeys).map(k =>
+    '    if (GetKeyState("' + k + '") || GetKeyState("' + k + '", "P"))\n        Send("{' + k + ' up}")'
+  );
+
+  const slotInitLines = slotDefs.length
+    ? slotDefs.map(d => d.arrName + ' := [' + d.items.map(v => '"' + v + '"').join(', ') + ']\n' + d.idxName + ' := 1').join('\n') + '\n\n'
+    : '';
+  const slotGlobalVars = slotDefs.length
+    ? ', ' + slotDefs.map(d => d.idxName).join(', ')
+    : '';
+  const slotResetLines = slotDefs.length
+    ? slotDefs.map(d => '    ' + d.idxName + ' := 1').join('\n') + '\n'
+    : '';
+
+  out.value='#Requires AutoHotkey v2.0\n#SingleInstance Force\n#MaxThreadsPerHotkey 2\nListLines False\nKeyHistory 0\nSendMode "Event"\n\nisRunning := false\nrunId := 0\n'+slotInitLines+
+    '; --- 建立極簡懸浮狀態 GUI ---\n'+
+    'statusGui := Gui("+AlwaysOnTop -Caption +ToolWindow +E0x20")\n'+
+    'statusGui.BackColor := "222222"\n'+
+    'statusGui.SetFont("s11 Bold cFF5555", "Microsoft JhengHei")\n'+
+    'statusText := statusGui.Add("Text", "Center w180", "● 已停止 ('+k1+')")\n\n'+
+    'guiW := 180\n'+
+    'posX := (A_ScreenWidth - guiW) // 2\n'+
+    'statusGui.Show("x" posX " y10 NoActivate")\n'+
+    'WinSetTransparent(210, statusGui)\n'+
+    '; -----------------------------\n\n'+
+    '; 強制停止並全部重置\n'+
+    k2+':: {\n    ResetAll("● 已重置停止 ('+k2+')")\n}\n\n'+
+    '; 開關切換 (暫停即全部重置)\n'+
+    hkTrigger+':: {\n    global isRunning, runId'+slotGlobalVars+'\n    if (isRunning) {\n        ResetAll("● 已重置停止 ('+k1+')")\n    } else {\n        runId++\n        isRunning := true\n'+slotResetLines+'        UpdateGui("● 執行中 ('+k1+')", "c55FF55")\n        SetTimer(RunLoop, -10)\n    }\n}\n\n'+
+    '; 徹底重置狀態、計時器與按鍵\n'+
+    'ResetAll(guiMsg) {\n    global isRunning, runId'+slotGlobalVars+'\n    isRunning := false\n    runId++\n'+slotResetLines+'    SetTimer(RunLoop, 0)\n'+(releaseLines.length ? releaseLines.join('\n') + '\n' : '')+'    UpdateGui(guiMsg, "cFF5555")\n}\n\n'+
+    'RunLoop() {\n    global isRunning, runId'+slotGlobalVars+'\n    myRunId := runId\n    while (isRunning && runId = myRunId) {\n'+L.join('\n')+'\n    }\n}\n\n'+
+    '; 可隨時中斷的等待函式\n'+
+    'SmartSleep(ms, myRunId) {\n    global isRunning, runId\n    if (ms <= 0)\n        return isRunning && (runId = myRunId)\n    endTick := A_TickCount + ms\n    while (A_TickCount < endTick) {\n        if (!isRunning || runId != myRunId)\n            return false\n        rem := endTick - A_TickCount\n        Sleep(rem > 15 ? 15 : rem)\n    }\n    return isRunning && (runId = myRunId)\n}\n\n'+
+    'UpdateGui(textStr, colorCode) {\n    global statusText\n    statusText.SetFont(colorCode)\n    statusText.Value := textStr\n}';
+}
+$('cpyBtn').onclick=()=>{out.select();document.execCommand('copy');alert('已複製程式碼！');};
+$('dlBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+out.value],{type:'text/plain;charset=utf-8'}));a.download='Bloxd_AHK_v2.ahk';a.click();};
+load();
+</script>
+</body>
+</html>
