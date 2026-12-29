@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>點擊精準度與 CPS 練習器</title>
+
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAQAElEQVR4AeyYB3yUVbr/v2dakplMekIahEBIkF6j0luooggWUNcVroAiKooKuDSv8FdQsaxiAxXd1VURFCywqDQpEiCBUEMnBZKQPiWZzMz7f2ZwoyF4L7fp/ezlnffMOec57fk97Zzz6vg/9lwF/M+u8KsavqrhfzIJXDXpfzKFNoJzVcONRPIT4WB8sPZT8XfNniut/VU+9COXNWoLeCqnAe3f1PAHUdb6zm0Lbep3RfrT4i10v8LytF2aZ+29jXisnde+Ae1XRl+c/XSFm3fCTH7QPyaa/fnFlt/nf3hujVYWrP958YWivSk/aIx8X+Ol9AbAfu7UsNQI8AeBVq2gWYgf3By3U02ocPknujbfoco7/axx3zRZHaL8/XxlXyoelNig7qP9d6UbDlZpwwMUE58/iW5lmWZeWarpz5XC0l6KtXf7efStpT6qrOdBPZ5VX/a1+VIjwIeE4vZ6fW3+tNhg0ebqg7TcpiFaeHa18vw5tX6SzvsvqJJ+Mf56bvtILebbfFV9S5K/7h8sf9Wn9zWoC+mKX92qivqx01MtrDboGDs1GZPHQ82uE3he7VcPNCbb5e+rjQv103QzcjTd2ZON1hJ4DWnPOKpVUv7P/moXE0o2wqYSl7+j1i0ad2Y/zXlHrH8BQ6tQqrqFa6k5pf6FrCvP+HNf53UPTdGszTsq24U8f18f7dyQ5Pqyr/5vJe/oMP9ccRvLtRhN0cOi5+OlJ6m5PVp5Fzc04eJOJn9f33xq1n7Ne3Avno/H1NN8dF9qBNhH9KWnTBY/Y53r6hhf41STamrUM/pAbfewPZBkhgkplPWL1o5uKMCyZSBHWoZqe5NDtb+3jfCP880x9JWl/gUNtkKc5QV+etz6U36ar/1ySf9ElmbYcVFbPLlf0y86qN3fPZgNuTYWfFOONqOVf7zhpeP++X45R8CsHRrj1mjagf3w5R/9/X7Z7itfFnBXnUW7PkLUKj1G2Z1qTWCg9m1okDbxwTi65/Yk96vT7F2Zx4bMakqLPKwP+4JV+U4c/QeS6nHLKCgc3KKeocDm16q6N+dScXx3Pc3f6ZI/3QsFmmdxZ+W+3qSGL/tRSxqVQp87W9JWGZj2zj607Qdg4veaGvaG5p6WIip/TqPrnPo5aw+dAlsFBseFS2aur3JZwHu8dpWgr/P3mi/gN5sMtLk9igeXlzI9bgebJp6k4N0SejY10ybOQkafpkzvlcR1JUdp+uY8KjrHa9u3FpLbr4VW0e2i6Z97YyVhKd3Un0bfV8+gf4Gf/tQfvtT027ehH/CqZn0lR1s2IZ1WCQFsPezmlm9KMd7SHZrGQFgAmjLB6L9q2MtA88DA1zTu+16jqhxfAHN/N61euxG57gbrNQC8NDhMK7omXFseFaKpAD3V9zfT4owebuoYwLRlZSi7hy5KIyNKBBCmRxPLC7AYMXROwXR7f/R9OsLXmwh99hFGfrWQyNBQjK9NwZ4erlnHjfBDW7jqjXpmfISwNRcDkyZs1UXEEPz0BL6e0pYhp2TdaMXsgRa6D49kWHoAgx9uDTcI8FtHQnwzSE2Hdr3g5F7Y8jkEWNDfvlpjXY1muEcEIAuUpRoarNcAcEGdm0/O1tBW7+ZQYQ2WKDMT9nXhuW21tEIRLhNUopEvh51arxen1UR4ZCDV67PxMew1iBsMGYwn9wTqlXcJ89SQOeAZtgcEETq4Cs/41gJLJpF3zKMf+ssVN4Ypw6Ni6sVFGO9Ip1dTgwgSNifr+aNRUShCNtR5SXLV4TsXRMYLH/GyiyTHQWwk5OVCqJQri9H17IzHYoWhgcr93gA/UPX0If86sqT/bQB4Ya1NPSg++/oFRVWkEffoBCa130+EDCkWRJ10Gi1kRBcJWqktrXiKHOQdLsPSPhGCDLgPnQGHDt1dj6OfPg1PUgztOkcSccbJuRnbUW1DOTM0XWaDz5bcoXo9vFKLGL1Cc9faibytP2uvNfJ8rIFJP9rocFbjCTd4g3R8HqzIMBq4NUxHD6OLFr2ioU0spKWAyQIRCRCdgvfNRaLtw6hO8/1rII82p40fuBT9r7Dvzxv8rfDYlblKcUP6TmxeRaSYcbJSHBJ3KBUmTGY9BpmyVadoWg5ujrKKZr/bjT5Ij8cgDFjDUR17ob/ndkJGpBNnNvL9QQ131gViMuLYNS5Du+He9zTXkUNUVNsxpCbQb1gCyQE6rtvlxJsWxPhmivNejad1CruCfI+XTJdYV0Qg+84Lu7FmCA8CgySlA2uUaDwVik+iZc9X+t3C7PyG2pVRSE9f1jhtdOlwuhWlollfzItUHgaZNBIt8OnOck4dr+bAziKch0vQyqpRkQbomITK+Qr12M2w6D50HXpjnDKJJq1iCEtLI/OYA7VjJ13ffYyHXRuJiQ9h5gfjWTQ5mcRaD60/K6PS5qFK3KrOo/GmmPQ0EWyJpAKXlzIRyP4ShdsOOmc1bMoSH24nYEXgPQeBvQpqhJ6+UPM8tRLmN9SuD+VlAU83R2jV4jdNRbODBLCEMLIkd4qWj9cqBjcLwF4n5i2mjfiyT8CI6TmWr+PCq3+nfN0B8a0KcImJPzqPqhaxdApyEZGaxuqdtdjPBOJwVmIrriBf5imTM/vLKw6gVXrp3tVMy7RANNFupay/vRJuFJDPFXjJLlZ4HAoq3XhtARAI5B4Dtwl2fAcpXWDyTKgSFa0dKx2l/ZL3soDTXA4uSHAqEoClcjuJkEF2Tc8qMecYEWZOcR3HbV5O5zkwBOhxnijFteUUGBRmq56wXol4Csrg8bm4jxcREl5BUsh5WoxpQpryYjq+nOSeHWhtqWLThnyee+MQs+9tQ0htOZ9G6TieWcGfixSjXYrAYJGbBZRJ4b4gweqICLJa8iwRas4+AVcKfftAyWk4LQeOHZlQXcg/HvOuWu0fZV+u8/350gRLqFbSOsTfWCTgQJHigT0CPF/8yGccbvFniRmI95BgVoQLuC17KqitrsMk5ll2spILJbXUHiiGmACqT54np6CSAytP88K3ZdRknqbDgSUYThZiHDaG9nfczKARySgJbkfDAtl6XwrN3y1g56AonBc8nBRsx2SHKNtdg0tvBBE4BgOs/xGyTsBA2Z5694f3XhKQRdBTtj53LYQ0wfcY1tk1R7rcOHyVn1I94Hfsler+szoeNgVrmQI2SDoYRcMpmo5CEYNYF10lSu8Uv94tZxK7LH6mpI5WEXrOF8siNW7CEq3ohR+DHA68VXWc3VtF7OAIEnQeOofA+U15uKctQv3hAVolwM2DO5Jd6mXokCjetOi4f6+TZXfGk/xhkQSeCzg+OIU6KMKrcKEdkwX3izYPn/NxBgktoU40cvAQfoBGMestqyVqi2C6ZsA96zX3UEsjs64HLLOw0lGhXnbZVK0c1K/FQ7QAPCpIXSKAg+Ko67162gigM7J2vgB3ehT7y7zsqdKw5VVQcKaaIhdo4u/F+0qRwEy1tFl7RTAkZyQp70xB3dQTZe2PFpCGUR/IttZGPo01sUyElq6z0fX0Ngxl4rgVTq67LpIho2T72XIYth2F70WzErywiPTMkr5bczFQnd4FDjGHVt3BHA6BZgwVZQRukQDhA/aL1ADwGyFBokuoFTPeJAH8W6kFCnjZKMjSvEKFJRLtc2SCM7JN7HR5ZKvyUKv3sjvfzimHm712F9v3FLNJAJhbGvnyb4XkrSvm9OjvqZj6KiJDPGU70MvKkUa9MFrJJ+fstBQrOHy2ih4vO+DgWVB6dn55ghgxNX1yJGTtBWcZbF0PJ8V/j0g91ApnJPeIlH0mv3stHJPIvW8Hbk8tatZzXPrIshdJfwoO1u6rcqqlgRYtRrSqF636GmPQ5CdaE5pRaIEiCDEeiU8Kp5RdkpQYjkeCm02vKJd6eY2Gr0/zPpGcFcEUD0nE3DGakFfuQJ/SFn1Ia1lUyTFYNCljtjv0/CnTiWXfVnJuO4q1mZnOfaLB4eL9qV/jlcCHCIBefcAHTPZuKkWj0XFi1gLWK6bta/flSTK3y47eYMK57UnVJ69W1CbL/fT6MPmLC20X78BTauwqSq8nAI0QARgGyJREy43F16Ob0ErRi8b1HJH8rPi4S6LpkSI3bc0GnHVQ6oTIxAB2vHsO31w/vn2K6uwLwrMRwjU8dU60umKOZu9jX6mNHblVdI83svaAjo5ftaV871nyvjzAV4vFRFNT0eJEw2my3370F0iWvEV7aCrAMjdBdRE0k+3IKwtHNQfhh+Yd8Ky+Q91l07QtTQOUQKh/6wH7KM8EWbWJhmDNKpbtEsBhWh0l0mCQcpTstxF42SrDHUrDIvQkoTeVvF2wDoP4+EFxmVK3DhWuY/2pOoqrPIycFEPrIHDLOV2fEoV91lvwynjKsnZT98MqVry/gbItu0gN1phxV3scJyUoyZm8JiaKdJOOqJHJqNoa+FHAmc1y5DoFB/ZAzg+iCZGsUSYvPg5pEq27DwR7JURFEvtNifbxculLw0f3y+osZ7V6221TkXYvXz4by1w5yKfKvtlWQFYpRbWY60DJm4gUa1DsknKmpN2i+g3o2Vms4aMbq6CF7MlWud6d/aiEgV/2JvWLu/k8fB6mbmbychw8PX8lb5Wk89SkvqS0TKDaXsOHp01M+tcbGffMcAomNifb4aF0ybdoW3bCOQFVVQ25Ui6Q/bbkBPrOXaHJNRDbHuWqlTwK450jaDKpN3/PiESlRhH02ObLm7QP+MzgMH/jE267WjirkPgJTRnVykB7CUrTwzy0ksB1TiJwjWhY8HCNpmghA616jU6i/SyJ7OWi6Q0iRjE0EiWAZWwewdaRW6mbu5rreoVw8s1TFJ5xcaHaxuEt33Pzwm2YrKF8nVlFnAj3NvFfk8VA2rydZCw9i7ZzFariqJiIAAqNBp24Ra0NAkLxnJZV2qdz+4cPo3W9TsDHE1NcwLudTTxU6cHz9xycz/dV1D8grP1ce9ZWoXy1+wOsAgtO/+0cnXcOIEMmyHd7qTC4KZcLd6IGMb4eAvywlLd5FJlS/4O4S3fl4e2/pPDolHBGjYpmRe+vKJO4seL9IupyHbxXYiTsvY8wh4SgVYtfu9z01p/nmz+m8P3UjryVVcYXe6s5vy8X3lkiQN1ohWfBZ7p5sj90ENNNTodrMyAuBSzBfPz/ROt39sDQzMLiB9rRXA9nsqrwvNhT+fD8Mul+WfGVXzMGaa/XVqu5nhoVGaFHGSxcs/4u7pkay/RmJjrpoY3yIFYsRg3DdV4WpZtIF/CjFsYwdaSVhXcdI/NrO3ctL8UpZ+KeC9oSG2wk8o+J5IW35Nnx/8qw6ZMZM7YvL84aSsag9thFoJ222ViXY6fi5c/EF+WGkNAGdAYICgVfBK5zwWnZk+OTxX+F2349aTG5C+qmbvQLcfD1MAtZErt6ZXs5NShSSY9GbyPAD9Q5/R0Xm4K1L/e7+CruU3h7Pdx7DemH7uSp1a2Y+UAk90ZpjE/QuOf1BPYU1pEkWZp3UQAAB7RJREFU98W5jxfz5Fobpjod75z0Uq1T7K4x8Nj8AjZPeJK7lzjoc/to2rZLICM9hT2Hi2kSGUG7MCu3/DWXvL99g31HNlSUQKo4S0y4RGPxUbegaC5Xv1Y9YMRQiA5HH2vlickJBErATE40sD7NTKn42UtfV1HW1ejH0AitEBoBFpr/fUJOXLkShc9oRrJfL+LE0B3oFq3DvraUjZ9V8LHc2T6UM2f+oiKC5Fg5+vlE7s0IoU6C2Lkm0VTJzINECOZXPiWg9xBsWzYy4s4buVBcgrlle7764Qivv7OQJ3aX0fWmZzF9LcfCQomwNw2GWidsl6icI+CL81A+Tct1FWswEa2jUd1aEjy5BzPMij3NjLyWZiT+RC3jFh3FfWuE8gEwZckJyVe4JAlbl1B+qs62WLVFj0fhqfVyoMKLNUXH6sXnmfVOOa4qL4+01jNTAlpq3xA63BDGXx/PJ/P7KtrqNGLKylkQ5eWkzkz1i3MIvnCG8FYtSerZhUlPP8ItD9xNqx7dGbGpjP1PvUiJzcapCjtaaT6h8iGv9UezoWVHSW0h6RqM3XtBZAz/snwMDhGmCg1gSoiLw24P8fle8gMMlK4pRJU5/NybX8jVPMs2+MuX/jUCPDtANkTpZZf78PaXi5n0Wjz5cmRc84OLnTU6Zg0JY/i8WMyT49mY5+a590t59y/lHDcGEJ0UxAN5t3BMGZhTHUqRMOmIiCVlyDAefP5ROX56sRtDsRiNrM8povqN5SR1SMErH++UrRJjQhK3ZTSnYs0ROs8bjrptBKY+/dHZyyGiCevX5lOz+yyvDw5hSmwQ2RJzKz7MZeL0H1BHj6O90E11ypEb0vRU5XltmOIyTyPAC2pt/o4vuuyqZ5lDBU06rmbX1KriGi8R8rl29cYKZs2/gO2TYsat6kCoAR5emkJcdBTZLpjWZiNJ/ftzXXIMAx64j6F9u9G8Y2u2bj7A/ZNvYvVrK5gz62X2v/oyYXHhcvfdS1BYGG88O5TEtDhGtI2kWWo0y+IUlsoS6lZ9jks+4N05rjVjRsSzfGpLznqhe6adqbN2oR08Dq/2VTfPuJZHa91a9ifHLgPzZ1IjwD83NSzNcTnUTEeVmupwKItHx2bZKf4wOod9KohN8wrJLbMzMiyIjHAT18dGEdGrF11ahzJh/hTC4qMoqqzhzVmL+fijNRzO3k9lYSHlObtZv+YJDFXnWFyUxrRx7bg+xsymIUYK5XRVI5eKLs/cja5LF77Ic/Hy8weYvPgAC2fvIlCOrjx/neKDkcrH6aqNNpa8XYDKK/JVfzVdMeB/zDAxOFyzJsWwvVJHxqSpPDj/Vr7tPpLA3oPYXGIgPdkjh4j9tOnRns8+3MK/3PQgTz/5Gs3Ksthx9Ayh0ZGEeuyEtxfriA5l8YeHeXfBWF5tVc7w+EDUhSzGPvkFqz1W5j7Ulr2fncC4Nxtvofjns12Ve15HxZLr1emESyLxvQmKqUlKe2+IXwD/4PfS/N8FvDXSrJ3rctGvsxKCtbdt5eqRo7nK9yGhhXxSadKiA/fPvUfurb1x98tgWlEzAhKb8vyC9zhw5CRnyh1UlZaw9PPDmKOjiYoOpsJopbZOT59mofRNMNEzOZr0rp2JoIrs8khSYwLZPGcFL87egE6sxtSmJY5Zrf1Awt4/L0cd6p+UMxKNV1xoQKtvvExBdxlaA1LvUoeK23vRrzsXXMyfDbdqXYOdFG3/kVef/oDi/HO45eOAx2AkIjwcr9POrY9NJjSlNVFNm9Ome2cemjQCS9c+tO/TjxsGXc8Ncl28c8pYBvRIk83PS8ne73Abw2nTLBKby8m64Wdp0czCJ5OT2PNoSj1PFXfH+oH7CKZF+zXjaQlovlOZj3AF6d8FfLk5ZpZXK00O9kfkC6KnxklluZNtm3fTSQJUUloyKr4p2z7bgEVzE2XUEWkxs6EyFFWUT+H+g4QmxmFskYpV9lXlcmBz1rAx8xg/rvuO+8c9zh1jB7DgVHu2zejFjRFF1FXJbYTGj2tGB3W4b7SYeI96ITTu1ZDynwLsm6J7cY2aV12qAkqL+Pipl2hq0XHtiH5MWjid+MQE2tw2hsS+A0Sj3el940Aeub0nCx+7mflzxpHRuw2j+nXAYjGxad02Xlq8gj3bctm98wDmIAtiI7w1YxS2zJW4Ss+THGYhO/fIFZutj79fS7pfa/g1+kvBVq28nbV+8adKz6u3T+aoKW8tVctnv8T65R8x4saejBnYgWn3DGDsbYMY2q8b4boawqITMIQlknumnF2bt/PnJR+xf28uzdq1ITY9nZET72LZXxbQPi1VvfD6GqKuv0NZUjJUoClEdUq96MO/xteV0v/DgKfZqlX4gerLmtCM5X9WY2c+odr16q8SklLU5l37KZRDi1ZnY5/dxPufbKS0rIxOHVuyc2sOtTUuFixdpCaOG64mjR8JdXUEmcP9cz/50Fh/fqVArrTffxjwlU7s6zdy8CDVOSlBBQXHqH5pLdT4sYNVi+YpKjIkQv3pmZlq3sLH/KAqygs0qzVCtWnT1l/3jf2fSv+jgK+U6bBw2UOvtPN/pZ+M/V8BWPj4zd6rgH8zUf9OC13V8O8k+N9s2asa/s1E/TstdFXDv5Pgf7Nl/z8AAAD//2qvzpQAAAAGSURBVAMALCVfAF8jvngAAAAASUVORK5CYIIA">
+
+    <style>
+        :root {
+            --p1-color: #ff3333;
+            --p1-glow: #ff8888;
+            --p2-color: #33aaff;
+            --p2-glow: #88ccff;
+            --accent-glow: #00ffcc;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: white;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #080810 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        header {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 1vh;
+            z-index: 50;
+        }
+
+        h1 {
+            font-size: min(5vw, 24px);
+            margin: 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5), 0 0 30px var(--p2-color);
+        }
+
+        #controls {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            max-width: 95%;
+            transition: all 0.4s ease;
+            max-height: 200px;
+            opacity: 1;
+            overflow: hidden;
+        }
+
+        #controls.hidden {
+            max-height: 0;
+            opacity: 0;
+            padding: 0;
+            margin: 0;
+            border: none;
+            pointer-events: none;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .control-group input {
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            margin-top: 4px;
+            width: 75px;
+            text-align: center;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .fancy-btn {
+            position: relative;
+            padding: 8px 24px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            background: #111;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fancy-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, var(--p1-color), var(--p2-color), transparent 30%);
+            animation: rotate 4s linear infinite;
+            z-index: 0;
+        }
+
+        .fancy-btn::after {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            background: #111;
+            border-radius: 46px;
+            z-index: 1;
+        }
+
+        .fancy-btn span {
+            position: relative;
+            z-index: 2;
+        }
+
+        .shine-effect {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+            z-index: 2;
+        }
+
+        .fancy-btn:hover .shine-effect { left: 100%; }
+
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        #stats {
+            display: flex;
+            gap: 5vw;
+            font-size: min(3.5vw, 15px);
+            margin: 5px 0;
+            z-index: 10;
+        }
+
+        .stat-item { text-align: center; }
+
+        .stat-val {
+            font-size: min(4.5vw, 20px);
+            font-weight: bold;
+            display: block;
+        }
+
+        #timeLeft-val { color: #ffeb3b; text-shadow: 0 0 10px #ffeb3b; }
+        #score-val { color: var(--p1-glow); text-shadow: 0 0 10px var(--p1-color); }
+        #totalClicks-val { color: var(--p2-glow); text-shadow: 0 0 10px var(--p2-color); }
+        #cps-val { color: var(--accent-glow); text-shadow: 0 0 10px var(--accent-glow); }
+
+        #game-container {
+            position: relative;
+            width: 95vw;
+            height: 80vh;
+            margin-bottom: 2vh;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: crosshair;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.8), 0 0 30px rgba(51, 170, 255, 0.15);
+            transition: height 0.4s ease;
+        }
+
+        #game-container.expanded {
+            height: 88vh;
+        }
+
+        #target {
+            position: absolute;
+            background: radial-gradient(circle, #ffffff 10%, var(--p1-glow) 40%, var(--p1-color) 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--p1-color), 0 0 40px var(--p1-glow), inset 0 0 10px #ffffff;
+            display: none;
+            pointer-events: none; /* 讓點擊直接穿透交給容器做寬容判定 */
+            z-index: 20;
+        }
+
+        .hit-effect {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid var(--accent-glow);
+            box-shadow: 0 0 15px var(--accent-glow);
+            pointer-events: none;
+            animation: ripple 0.4s ease-out forwards;
+            z-index: 15;
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(0.3); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>點擊精準度與 CPS 練習器</h1>
+
+        <div id="controls">
+            <div class="control-group">
+                <label>目標大小(px)</label>
+                <input type="number" id="targetSize" value="70" min="10" max="150">
+            </div>
+            <div class="control-group">
+                <label>練習時間(秒)</label>
+                <input type="number" id="gameDuration" value="15" min="5" max="60">
+            </div>
+            <div class="control-group">
+                <label>最慢速度(px/s)</label>
+                <input type="number" id="minSpeed" value="300" min="50" max="2000">
+            </div>
+            <div class="control-group">
+                <label>最快速度(px/s)</label>
+                <input type="number" id="maxSpeed" value="600" min="50" max="3000">
+            </div>
+            
+            <button id="startBtn" class="fancy-btn" onclick="startGame()">
+                <span>開始練習</span>
+                <div class="shine-effect"></div>
+            </button>
+        </div>
+
+        <div id="stats">
+            <div class="stat-item">剩餘時間 <span id="timeLeft-val" class="stat-val">15s</span></div>
+            <div class="stat-item">命中點擊 <span id="score-val" class="stat-val">0</span></div>
+            <div class="stat-item">總點擊數 <span id="totalClicks-val" class="stat-val">0</span></div>
+            <div class="stat-item">有效 CPS <span id="cps-val" class="stat-val">0.0</span></div>
+        </div>
+    </header>
+
+    <div id="game-container" onclick="handleAreaClick(event)">
+        <div id="target"></div>
+    </div>
+
+    <script>
+        let score = 0;
+        let totalClicks = 0;
+        let timeLeft = 0;
+        let isPlaying = false;
+        let gameTimer = null;
+        let moveTimer = null;
+        let duration = 0;
+
+        let currentX = 0;
+        let currentY = 0;
+
+        const target = document.getElementById('target');
+        const gameContainer = document.getElementById('game-container');
+        const controls = document.getElementById('controls');
+
+        function startGame() {
+            if (isPlaying) return;
+
+            const size = parseInt(document.getElementById('targetSize').value);
+            duration = parseInt(document.getElementById('gameDuration').value);
+            const minSpeed = parseInt(document.getElementById('minSpeed').value);
+            const maxSpeed = parseInt(document.getElementById('maxSpeed').value);
+
+            if (minSpeed > maxSpeed) {
+                alert('最慢速度不能大於最快速度！');
+                return;
+            }
+
+            score = 0;
+            totalClicks = 0;
+            timeLeft = duration;
+            isPlaying = true;
+
+            controls.classList.add('hidden');
+            gameContainer.classList.add('expanded');
+
+            document.getElementById('score-val').innerText = score;
+            document.getElementById('totalClicks-val').innerText = totalClicks;
+            document.getElementById('cps-val').innerText = '0.0';
+            document.getElementById('timeLeft-val').innerText = timeLeft + 's';
+
+            target.style.width = size + 'px';
+            target.style.height = size + 'px';
+            target.style.display = 'block';
+
+            currentX = (gameContainer.clientWidth - size) / 2;
+            currentY = (gameContainer.clientHeight - size) / 2;
+            target.style.transition = 'none';
+            target.style.left = currentX + 'px';
+            target.style.top = currentY + 'px';
+
+            setTimeout(() => {
+                moveTargetRandomly(minSpeed, maxSpeed);
+            }, 50);
+
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timeLeft-val').innerText = timeLeft + 's';
+
+                const timePassed = duration - timeLeft;
+                if (timePassed > 0) {
+                    document.getElementById('cps-val').innerText = (score / timePassed).toFixed(1);
+                }
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function moveTargetRandomly(minSpeed, maxSpeed) {
+            if (!isPlaying) return;
+
+            const size = parseInt(document.getElementById('targetSize').value);
+            const maxX = gameContainer.clientWidth - size;
+            const maxY = gameContainer.clientHeight - size;
+
+            const nextX = Math.floor(Math.random() * maxX);
+            const nextY = Math.floor(Math.random() * maxY);
+
+            const distance = Math.hypot(nextX - currentX, nextY - currentY);
+            const speed = Math.floor(Math.random() * (maxSpeed - minSpeed + 1)) + minSpeed;
+
+            const moveTimeSec = distance / speed;
+            const moveTimeMs = moveTimeSec * 1000;
+
+            target.style.transition = `left ${moveTimeSec}s linear, top ${moveTimeSec}s linear`;
+            target.style.left = nextX + 'px';
+            target.style.top = nextY + 'px';
+
+            currentX = nextX;
+            currentY = nextY;
+
+            moveTimer = setTimeout(() => {
+                moveTargetRandomly(minSpeed, maxSpeed);
+            }, moveTimeMs);
+        }
+
+        function handleAreaClick(event) {
+            if (!isPlaying) return;
+            totalClicks++;
+            document.getElementById('totalClicks-val').innerText = totalClicks;
+
+            // 取得目標當前的即時位置（支援 CSS 動畫中的滑鼠判定）
+            const targetRect = target.getBoundingClientRect();
+            
+            // 計算圓心座標
+            const targetCenterX = targetRect.left + targetRect.width / 2;
+            const targetCenterY = targetRect.top + targetRect.height / 2;
+            
+            // 計算點擊位置與圓心的距離
+            const distance = Math.hypot(event.clientX - targetCenterX, event.clientY - targetCenterY);
+            
+            // 寬容判定範圍：以半徑乘上 1.3，邊緣或微偏也能命中
+            const allowedRadius = (targetRect.width / 2) * 1.3;
+
+            if (distance <= allowedRadius) {
+                score++;
+                document.getElementById('score-val').innerText = score;
+                createHitRipple(event.clientX, event.clientY);
+            }
+        }
+
+        function createHitRipple(x, y) {
+            const rect = gameContainer.getBoundingClientRect();
+            const ripple = document.createElement('div');
+            const size = parseInt(document.getElementById('targetSize').value) * 1.5;
+            
+            ripple.className = 'hit-effect';
+            ripple.style.width = size + 'px';
+            ripple.style.height = size + 'px';
+            ripple.style.left = (x - rect.left - size / 2) + 'px';
+            ripple.style.top = (y - rect.top - size / 2) + 'px';
+
+            gameContainer.appendChild(ripple);
+
+            setTimeout(() => {
+                ripple.remove();
+            }, 400);
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(gameTimer);
+            clearTimeout(moveTimer);
+            target.style.display = 'none';
+
+            controls.classList.remove('hidden');
+            gameContainer.classList.remove('expanded');
+
+            const finalCPS = (score / duration).toFixed(2);
+            const accuracy = totalClicks > 0 ? ((score / totalClicks) * 100).toFixed(1) : 0;
+
+            alert(`⚡ 練習結束 ⚡\n\n命中目標: ${score}\n總點擊數: ${totalClicks}\n精準命中率: ${accuracy}%\n平均有效 CPS: ${finalCPS}`);
+        }
+    </script>
+</body>
+</html>
